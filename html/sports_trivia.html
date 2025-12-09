@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Trivia Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .start-screen, .quiz-screen, .results-screen {
+            display: none;
+        }
+
+        .start-screen.active, .quiz-screen.active, .results-screen.active {
+            display: block;
+        }
+
+        .difficulty-selector {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .difficulty-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            background: #eee;
+            height: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .answers {
+            display: grid;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .answer-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .answer-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .answer-btn.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .next-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            float: right;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            background: #764ba2;
+        }
+
+        .next-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .results-container {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 4em;
+            color: #667eea;
+            margin: 30px 0;
+            font-weight: bold;
+        }
+
+        .score-message {
+            font-size: 1.5em;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .score-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #764ba2;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.2em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏈 Sports Trivia Challenge 🏀</h1>
+        <p class="subtitle">Test Your Sports Knowledge!</p>
+
+        <div class="nav-links">
+            <a href="../index.html">Professional Page</a> |
+            <a href="football.html">Football Page</a>
+        </div>
+
+        <!-- Start Screen -->
+        <div class="start-screen active">
+            <h2 style="text-align: center; margin: 30px 0;">Choose Your Difficulty</h2>
+            <div class="difficulty-selector">
+                <button class="difficulty-btn" onclick="startQuiz('easy')">Easy<br><small>10 Questions</small></button>
+                <button class="difficulty-btn" onclick="startQuiz('medium')">Medium<br><small>15 Questions</small></button>
+                <button class="difficulty-btn" onclick="startQuiz('hard')">Hard<br><small>20 Questions</small></button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="quiz-screen">
+            <div class="timer" id="timer">Time: 0:00</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Question 1 of 10</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="answers" id="answersContainer"></div>
+            </div>
+
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+            <div style="clear: both;"></div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="results-screen">
+            <div class="results-container">
+                <h2>Quiz Complete! 🎉</h2>
+                <div class="score-display" id="scoreDisplay"></div>
+                <div class="score-message" id="scoreMessage"></div>
+                <div class="score-details">
+                    <p><strong>Questions Answered:</strong> <span id="totalQuestions"></span></p>
+                    <p><strong>Correct Answers:</strong> <span id="correctAnswers"></span></p>
+                    <p><strong>Incorrect Answers:</strong> <span id="incorrectAnswers"></span></p>
+                    <p><strong>Time Taken:</strong> <span id="timeTaken"></span></p>
+                </div>
+                <button class="restart-btn" onclick="restartQuiz()">Play Again</button>
+                <button class="restart-btn" onclick="window.location.href='football.html'">Back to Football Page</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = {
+            easy: [
+                {
+                    question: "How many points is a touchdown worth in American football?",
+                    answers: ["3 points", "6 points", "7 points", "10 points"],
+                    correct: 1
+                },
+                {
+                    question: "How many players are on the field for each team in football?",
+                    answers: ["9", "10", "11", "12"],
+                    correct: 2
+                },
+                {
+                    question: "What is it called when a quarterback is tackled behind the line of scrimmage?",
+                    answers: ["Fumble", "Sack", "Safety", "Blitz"],
+                    correct: 1
+                },
+                {
+                    question: "How many Super Bowls has Tom Brady won?",
+                    answers: ["5", "6", "7", "8"],
+                    correct: 2
+                },
+                {
+                    question: "What color is the penalty flag in NFL games?",
+                    answers: ["Red", "Blue", "Yellow", "Orange"],
+                    correct: 2
+                },
+                {
+                    question: "How long is an NFL football field from end zone to end zone?",
+                    answers: ["100 yards", "110 yards", "120 yards", "90 yards"],
+                    correct: 0
+                },
+                {
+                    question: "What is the name of the trophy awarded to the Super Bowl winner?",
+                    answers: ["Stanley Cup", "Larry O'Brien Trophy", "Vince Lombardi Trophy", "Commissioner's Trophy"],
+                    correct: 2
+                },
+                {
+                    question: "How many points is a field goal worth?",
+                    answers: ["1 point", "2 points", "3 points", "6 points"],
+                    correct: 2
+                },
+                {
+                    question: "What team won the first Super Bowl?",
+                    answers: ["Dallas Cowboys", "Green Bay Packers", "Pittsburgh Steelers", "Kansas City Chiefs"],
+                    correct: 1
+                },
+                {
+                    question: "How many quarters are in a football game?",
+                    answers: ["2", "3", "4", "5"],
+                    correct: 2
+                }
+            ],
+            medium: [
+                {
+                    question: "Who holds the NFL record for most career passing touchdowns?",
+                    answers: ["Peyton Manning", "Tom Brady", "Drew Brees", "Brett Favre"],
+                    correct: 1
+                },
+                {
+                    question: "What year was the NFL founded?",
+                    answers: ["1920", "1930", "1910", "1940"],
+                    correct: 0
+                },
+                {
+                    question: "Which running back holds the single-season rushing record?",
+                    answers: ["Barry Sanders", "Eric Dickerson", "Adrian Peterson", "Emmitt Smith"],
+                    correct: 1
+                },
+                {
+                    question: "How many teams make the NFL playoffs?",
+                    answers: ["10", "12", "14", "16"],
+                    correct: 2
+                },
+                {
+                    question: "What is a 'Hail Mary' pass?",
+                    answers: ["A short pass", "A long desperation pass", "A lateral pass", "A screen pass"],
+                    correct: 1
+                },
+                {
+                    question: "Which team has won the most Super Bowls?",
+                    answers: ["Dallas Cowboys", "San Francisco 49ers", "New England Patriots", "Pittsburgh Steelers"],
+                    correct: 2
+                },
+                {
+                    question: "What position does the center snap the ball to?",
+                    answers: ["Running back", "Quarterback", "Wide receiver", "Tight end"],
+                    correct: 1
+                },
+                {
+                    question: "How many yards must a team advance to get a first down?",
+                    answers: ["5 yards", "10 yards", "15 yards", "20 yards"],
+                    correct: 1
+                },
+                {
+                    question: "What is it called when the defense catches a pass?",
+                    answers: ["Fumble recovery", "Interception", "Turnover", "Sack"],
+                    correct: 1
+                },
+                {
+                    question: "Which team has gone undefeated for an entire regular season in the Super Bowl era?",
+                    answers: ["1985 Chicago Bears", "2007 New England Patriots", "1972 Miami Dolphins", "1989 San Francisco 49ers"],
+                    correct: 2
+                },
+                {
+                    question: "How many points is a safety worth?",
+                    answers: ["1 point", "2 points", "3 points", "6 points"],
+                    correct: 1
+                },
+                {
+                    question: "What NFL team is known as 'America's Team'?",
+                    answers: ["New England Patriots", "Dallas Cowboys", "Green Bay Packers", "Pittsburgh Steelers"],
+                    correct: 1
+                },
+                {
+                    question: "Who was the first overall pick in the 1998 NFL Draft?",
+                    answers: ["Randy Moss", "Charles Woodson", "Peyton Manning", "Ryan Leaf"],
+                    correct: 2
+                },
+                {
+                    question: "What is the maximum roster size for an NFL team during the regular season?",
+                    answers: ["45", "53", "60", "65"],
+                    correct: 1
+                },
+                {
+                    question: "Which stadium is known as 'The Frozen Tundra'?",
+                    answers: ["Soldier Field", "Heinz Field", "Lambeau Field", "Gillette Stadium"],
+                    correct: 2
+                }
+            ],
+            hard: [
+                {
+                    question: "Who was the last non-QB to win NFL MVP?",
+                    answers: ["Adrian Peterson", "LaDainian Tomlinson", "Barry Sanders", "Terrell Davis"],
+                    correct: 0
+                },
+                {
+                    question: "What team originally drafted Brett Favre?",
+                    answers: ["Green Bay Packers", "Atlanta Falcons", "New York Jets", "Minnesota Vikings"],
+                    correct: 1
+                },
+                {
+                    question: "How many times has a 16-seed upset a 1-seed in the NFL playoffs? (Trick question)",
+                    answers: ["Never - NFL doesn't use seeding that way", "Once", "Twice", "Three times"],
+                    correct: 0
+                },
+                {
+                    question: "Who caught the 'Immaculate Reception'?",
+                    answers: ["Lynn Swann", "John Stallworth", "Franco Harris", "Terry Bradshaw"],
+                    correct: 2
+                },
+                {
+                    question: "What quarterback has thrown for the most yards in a single Super Bowl?",
+                    answers: ["Tom Brady", "Kurt Warner", "Joe Montana", "Peyton Manning"],
+                    correct: 0
+                },
+                {
+                    question: "Which college has produced the most #1 overall NFL draft picks?",
+                    answers: ["USC", "Notre Dame", "Ohio State", "Alabama"],
+                    correct: 0
+                },
+                {
+                    question: "Who holds the record for most receiving yards in a single season?",
+                    answers: ["Jerry Rice", "Calvin Johnson", "Randy Moss", "Michael Thomas"],
+                    correct: 1
+                },
+                {
+                    question: "What year did the AFL and NFL merge?",
+                    answers: ["1966", "1970", "1974", "1980"],
+                    correct: 1
+                },
+                {
+                    question: "Who was the MVP of Super Bowl I?",
+                    answers: ["Vince Lombardi", "Bart Starr", "Paul Hornung", "Jim Taylor"],
+                    correct: 1
+                },
+                {
+                    question: "Which team lost four consecutive Super Bowls?",
+                    answers: ["Minnesota Vikings", "Denver Broncos", "Buffalo Bills", "New England Patriots"],
+                    correct: 2
+                },
+                {
+                    question: "Who holds the record for most sacks in a single season?",
+                    answers: ["Reggie White", "Michael Strahan", "J.J. Watt", "Bruce Smith"],
+                    correct: 1
+                },
+                {
+                    question: "What is the NFL record for longest field goal?",
+                    answers: ["64 yards", "66 yards", "68 yards", "70 yards"],
+                    correct: 1
+                },
+                {
+                    question: "Which team has the most NFL championships (including pre-Super Bowl era)?",
+                    answers: ["Green Bay Packers", "Chicago Bears", "New York Giants", "Pittsburgh Steelers"],
+                    correct: 0
+                },
+                {
+                    question: "Who was the first player to rush for 2,000 yards in a season?",
+                    answers: ["Eric Dickerson", "Barry Sanders", "O.J. Simpson", "Walter Payton"],
+                    correct: 2
+                },
+                {
+                    question: "What team won the 1985 Super Bowl with a 46-10 victory?",
+                    answers: ["Chicago Bears", "San Francisco 49ers", "Washington Redskins", "New York Giants"],
+                    correct: 0
+                },
+                {
+                    question: "Who is the only player to win the Heisman Trophy twice?",
+                    answers: ["Tim Tebow", "Archie Griffin", "Barry Sanders", "Bo Jackson"],
+                    correct: 1
+                },
+                {
+                    question: "What is the 'Music City Miracle'?",
+                    answers: ["A lateral play by Tennessee Titans", "A Hail Mary by Tennessee Titans", "A field goal by Tennessee Titans", "A safety by Tennessee Titans"],
+                    correct: 0
+                },
+                {
+                    question: "Which defensive player has the most career touchdowns?",
+                    answers: ["Rod Woodson", "Charles Woodson", "Deion Sanders", "Aeneas Williams"],
+                    correct: 0
+                },
+                {
+                    question: "Who was the first quarterback to throw for 5,000 yards in a season?",
+                    answers: ["Dan Marino", "Joe Montana", "Warren Moon", "Drew Brees"],
+                    correct: 0
+                },
+                {
+                    question: "What team originally drafted John Elway before he was traded?",
+                    answers: ["Baltimore Colts", "Denver Broncos", "Los Angeles Raiders", "San Diego Chargers"],
+                    correct: 0
+                }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let startTime;
+        let timerInterval;
+
+        function startQuiz(difficulty) {
+            currentQuestions = [...questions[difficulty]].sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            startTime = Date.now();
+
+            document.querySelector('.start-screen').classList.remove('active');
+            document.querySelector('.quiz-screen').classList.add('active');
+
+            startTimer();
+            displayQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('timer').textContent = `Time: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            document.getElementById('questionNumber').textContent = 
+                `Question ${currentQuestionIndex + 1} of ${currentQuestions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = answer;
+                button.onclick = () => selectAnswer(index);
+                answersContainer.appendChild(button);
+            });
+
+            document.getElementById('nextBtn').disabled = true;
+            selectedAnswer = null;
+
+            const progress = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function selectAnswer(index) {
+            if (selectedAnswer !== null) return;
+
+            selectedAnswer = index;
+            const question = currentQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.answer-btn');
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === question.correct) {
+                    btn.classList.add('correct');
+                }
+                if (i === index && i !== question.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (index === question.correct) {
+                score++;
+            }
+
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < currentQuestions.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+
+            document.querySelector('.quiz-screen').classList.remove('active');
+            document.querySelector('.results-screen').classList.add('active');
+
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            document.getElementById('scoreDisplay').textContent = percentage + '%';
+
+            let message = '';
+            if (percentage === 100) {
+                message = 'Perfect Score! You\'re a Sports Genius! 🏆';
+            } else if (percentage >= 80) {
+                message = 'Excellent! You really know your sports! 🌟';
+            } else if (percentage >= 60) {
+                message = 'Good job! You\'re a solid sports fan! 👍';
+            } else if (percentage >= 40) {
+                message = 'Not bad! Keep studying the game! 📚';
+            } else {
+                message = 'Keep practicing! You\'ll get better! 💪';
+            }
+
+            document.getElementById('scoreMessage').textContent = message;
+            document.getElementById('totalQuestions').textContent = currentQuestions.length;
+            document.getElementById('correctAnswers').textContent = score;
+            document.getElementById('incorrectAnswers').textContent = currentQuestions.length - score;
+            document.getElementById('timeTaken').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function restartQuiz() {
+            document.querySelector('.results-screen').classList.remove('active');
+            document.querySelector('.start-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
